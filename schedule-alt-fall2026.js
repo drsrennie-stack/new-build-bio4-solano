@@ -194,7 +194,7 @@ window.BIO004_ALT = (function () {
     name: 'The Brain, Brainstem, Meninges and CSF',
     notes:  [['site/bio004-m5-brain-lecture-notes.html','The Brain'],['site/bio004-m5-brainstem-lecture-notes.html','The Brainstem'],['site/bio004-m5-meninges-csf-lecture-notes.html','Meninges and CSF']],
     sheets: [['m5-brain-worksheet.html','Brain and Brainstem pre-work sheet'],['m5-cord-worksheet.html','Meninges, CSF and Spinal Cord pre-work sheet (meninges and CSF parts)']],
-    videos: [['brain-concept-videos.html','The Brain'],['brainstem-concept-videos.html','The Brainstem'],['brain-meninges-concept-videos.html','Brain and Meninges']],
+    videos: [['brain-meninges-concept-videos.html','Brain, Spinal Cord and Meninges']],
     slides: [['slides-cns.html','CNS slides']],
     guide:  [['brain-meninges-study-guide.html','Brain, CSF and meninges study guide']]
   };
@@ -202,7 +202,7 @@ window.BIO004_ALT = (function () {
     name: 'Cranial Nerves and the Spinal Cord',
     notes:  [['site/bio004-m5-cord-pns-cranial-nerves-lecture-notes.html','Spinal Cord, PNS and Cranial Nerves'],['site/bio004-m5-plexuses-ans-lecture-notes.html','Nerve Plexuses and the ANS']],
     sheets: [['m5-cord-worksheet.html','Meninges, CSF and Spinal Cord pre-work sheet (spinal cord parts)'],['m5-pns-worksheet.html','Peripheral and Autonomic pre-work sheet (cranial and spinal nerve parts)']],
-    videos: [['cranial-nerves-concept-videos.html','Cranial Nerves'],['spinal-cord-concept-videos.html','The Spinal Cord'],['spinal-pns-concept-videos.html','Spinal Nerves and PNS']],
+    videos: [['cranial-nerves-concept-videos.html','Cranial Nerves'],['brain-meninges-concept-videos.html','Brain, Spinal Cord and Meninges'],['spinal-pns-concept-videos.html','Spinal Nerves and PNS']],
     slides: [['slides-cranial-nerves.html','Cranial Nerves slides'],['slides-spinal-pns.html','Spinal Cord and PNS slides']],
     guide:  [['cranial-nerves-study-guide.html','Cranial nerves study guide'],['spinal-cord-study-guide.html','Spinal cord study guide']]
   };
