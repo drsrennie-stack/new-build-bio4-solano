@@ -95,6 +95,9 @@ PREP = r"""(meta) => {
   img[alt*="QR" i],img[alt*="scan" i],img[alt*="code" i],img[src*="qr" i]{max-width:1.1in!important;max-height:1.1in;margin:0 0 2pt}
   figcaption{font-size:7.4pt;color:#4A5A63;margin:2pt 0 0}
   table{width:100%;border-collapse:collapse;font-size:7.6pt;margin:3pt 0 8pt;break-inside:avoid}
+  table{table-layout:fixed}
+  th,td{overflow-wrap:break-word;hyphens:auto}
+  table.wide{font-size:6.6pt}table.wide th{font-size:5.6pt;letter-spacing:.06em}table.wide th,table.wide td{padding:2pt 2.5pt 2pt 0}
   th,td{padding:2pt 4pt 2pt 0;border:0;border-bottom:.5pt solid #D5D8DE;vertical-align:top;text-align:left}
   th{font-size:6.6pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4A5A63;border-bottom:.8pt solid #0B1530}
   mark,.hl{background:transparent!important;color:#0B1530;font-weight:600}
@@ -102,6 +105,8 @@ PREP = r"""(meta) => {
   a{color:#0B1530;text-decoration:none}
   `;
   document.head.appendChild(st);
+  document.querySelectorAll('table').forEach(t => { const r = t.querySelector('tr'); if (r && r.children.length >= 5) t.classList.add('wide'); });
+  document.documentElement.lang = document.documentElement.lang || 'en';
   (document.querySelector('main') || document.body).classList.add('cols');
   const k2 = document.querySelector('.kick'), h = document.querySelector('h1');
   if (k2 && h && h.parentElement !== document.body) { document.body.insertBefore(h, document.body.firstChild); document.body.insertBefore(k2, h); }
