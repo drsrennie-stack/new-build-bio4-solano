@@ -182,3 +182,37 @@ No mouse-only interaction exists in either file.
 ## 7. Reviewer
 
 Built and audited by Claude on August 25, 2026, against the standing WCAG 2.2 AA floor. Sign-off pending the screen reader pass in item 1 above.
+
+---
+
+## 8. Addendum, December 1, 2026: ready-made practice exams
+
+**Files covered:** `exam-simulator.html`, `exam-bank.js` (generated), `tools/build_bio004_exam_bank.js`, `cards/exam-bio004/*.json`
+
+**What changed.** A new card at the top of the setup screen, "Practice exams, ready to go", gives six fixed practice exams for each anatomy module and six cumulative exams. Each one is 20 true or false, 40 confidence multiple choice, one matching set, and a brain dump where the student chooses 1 of 3. The custom builder is unchanged below it. Across the whole page, the brain dump now offers 3 prompts instead of 4, multiple choice difficulty is targeted at half DOK 2 and half DOK 3 with no DOK 1, and answer keys avoid runs of three, ABAB alternations, and A-B-C-D sequences.
+
+**WCAG level.** 2.2 AA met for the new card; AAA met for text contrast.
+
+**Color contrast, new elements**
+
+| Text | Background | Ratio | Result |
+|---|---|---|---|
+| Navy #08101F button label and module name | White | 19.0:1 | AAA |
+| White label on navy #08101F (hover) | Navy | 19.0:1 | AAA |
+| Maroon #7A2A22 last score on a button | White | 9.6:1 | AAA |
+| Ink-muted #4A5468 module subtitle | White | 7.6:1 | AAA |
+| Ink-muted #4A5468 line under the card | Page #FAFAF9 | 7.3:1 | AAA |
+
+**Keyboard.** Every exam button is a native `<button>`, reachable by Tab in reading order (Module 1 Exam 1 through Cumulative Exam 6), and opened with Enter or Space. Each row of six is a `role="group"` named for its module. Focus uses the page's existing 3px navy outline with gold halo. Buttons are at least 48px tall and drop to three per row under 680px wide.
+
+**Screen reader.** Verified in the Chromium accessibility tree. Each button's accessible name is the full exam name ("Module 3, Practice Exam 2"), and adds "last score 84 percent" once the student has taken it, so the short visible "Exam 2" label is never ambiguous. The card has an h2 under the page h1, so heading order does not skip.
+
+**Motion.** The button color change is a 150ms transition, removed under `prefers-reduced-motion`.
+
+**Storage and privacy.** The last percent for each ready-made exam is kept in this browser's local storage so the buttons can show it. It is per device, never transmitted, and holds no name, ID, or answers. This updates section 1, which said no scores are stored.
+
+**Tested.** Headless Chromium: no script errors, no missing local files; all 36 exams build with 20 true or false, 40 multiple choice, a matching set and 3 brain dump prompts; the same exam opens identically each time; a full submit and grade on Module 5 Exam 2 saved and displayed the score.
+
+**Known limitations.** The cumulative exams borrow their true or false items from the module exams (each cumulative exam from a different module exam, so no two cumulative exams share one). Cumulative Exams 2 to 6 are 16 DOK 3 and 24 DOK 2 in multiple choice, because Modules 1 to 3 run out of unused DOK 3 cards after their module exams. Screen reader confirmation with NVDA or VoiceOver is still outstanding, as in section 6.
+
+**Reviewer.** Built by Claude, December 1, 2026. Question accuracy checked by two separate blind reviews before release.

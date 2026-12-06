@@ -119,6 +119,19 @@ legend{font-weight:600;}
 .checkline span{font-size:14.5px;line-height:1.5;font-weight:500;}
 .checkline .cl-sub{display:block;font-size:13px;color:var(--ink-muted);font-weight:400;margin-top:2px;}
 
+/* ready-made exams */
+.ready-row{display:grid;grid-template-columns:minmax(190px,1fr) 2fr;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--rule);}
+.ready-row:first-child{border-top:0;padding-top:4px;}
+.ready-name{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:700;color:var(--navy);font-size:15.5px;}
+.ready-name span{display:block;font-family:'Figtree',system-ui,sans-serif;font-weight:500;font-size:13.5px;color:var(--ink-muted);margin-top:2px;}
+.ready-btns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;}
+.ready-btn{min-height:48px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:4px;padding:6px 4px;font-family:'Figtree',system-ui,sans-serif;font-weight:600;font-size:14px;line-height:1.2;cursor:pointer;transition:background .15s ease,color .15s ease;}
+.ready-btn:hover{background:var(--navy);color:#fff;}
+.ready-btn .sc{display:block;font-size:12.5px;font-weight:700;color:var(--maroon);margin-top:2px;}
+.ready-btn:hover .sc{color:#fff;}
+.ready-or{margin:4px 0 18px;color:var(--ink-muted);font-size:15px;}
+@media (max-width:680px){.ready-row{grid-template-columns:1fr;gap:8px;}.ready-btns{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (prefers-reduced-motion:reduce){.ready-btn{transition:none;}}
 .disc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;}
 .disc{position:relative;display:block;background:#fff;border:2px solid var(--border);border-radius:var(--r-block);padding:16px 18px;cursor:pointer;}
 .disc:hover{border-color:var(--border-strong);}
@@ -287,8 +300,15 @@ td.num,th.num{text-align:right;white-space:nowrap;}
     <div class="hero">
       <p class="eyebrow">Practice under real exam conditions</p>
       <h1>Exam Simulator</h1>
-      <p class="lede">Every time you press Build, this makes a brand new exam in the same shape as the real one. Questions are drawn evenly across the competencies you select, it grades on screen at the end, and it tells you exactly which competencies to go back to.</p>
+      <p class="lede">Take one of the ready-made practice exams, or build your own from the topics you choose. Every exam is in the same format as the real one, grades on screen when you finish, and tells you which competencies to go back to.</p>
     </div>
+
+    <section class="card" aria-labelledby="hReady" id="readyCard" hidden>
+      <div class="card-head"><h2 id="hReady">Practice exams, ready to go</h2><span class="tiny">Same format as the lecture exam</span></div>
+      <p class="muted" style="margin-bottom:10px;">Six practice exams for every module, plus six cumulative exams. The six exams for a module share no questions, so you can take all six. Each one has 20 true or false, 40 multiple choice, a matching set, and a brain dump.</p>
+      <div id="readyGrid"></div>
+    </section>
+    <p class="ready-or" id="readyOr" hidden>Want something narrower? Build your own exam from the topics or modules you pick below.</p>
 
     <section class="card" aria-labelledby="hDisc">
       <div class="card-head"><h2 id="hDisc">What are you studying?</h2><span class="tiny">Pick one or both</span></div>
@@ -463,7 +483,7 @@ td.num,th.num{text-align:right;white-space:nowrap;}
           </div>
           <div>
             <h3>Brain dump</h3>
-            <p class="muted">Four prompts, you pick one. The page scans what you wrote and ticks what it found, then you correct the ticks yourself before the grade is final.</p>
+            <p class="muted">Three prompts, you pick one. The page scans what you wrote and ticks what it found, then you correct the ticks yourself before the grade is final.</p>
           </div>
         </div>
       </section>
@@ -1361,7 +1381,7 @@ var COLUMN_ALIASES = {
   id:         ["id","competency id","code","identifier"]
 };
 
-var DOK_TARGET = { 1:0.10, 2:0.45, 3:0.45 };
+var DOK_TARGET = { 1:0, 2:0.5, 3:0.5 };
 
 var PRESETS = [
   { id:"full",  label:"Full module exam", sub:"20 true or false, 40 multiple choice, matching, brain dump", tf:20, mc:40, bd:10, matching:true },
@@ -2111,7 +2131,8 @@ function normalizeBank(raw){
       competency: o.competency||o.comp||o.competencyId||o.outcome||null,
       topic: o.topic||o.category||o.group||o.chapter||null,
       dok: pickDok(o),
-      discipline: pickDiscipline(o) || pickDiscipline(raw.meta||{}) || null
+      discipline: pickDiscipline(o) || pickDiscipline(raw.meta||{}) || null,
+      forms: Array.isArray(o.forms) ? o.forms.slice() : null
     };
   }
 
@@ -2438,7 +2459,109 @@ function pickBalanced(pool,n,rng,queue,seenSet){
 function balancedKey(n,rng){
   var seq=[];
   for(var i=0;i<n;i++) seq.push(i%4);
-  return shuffle(seq,rng);
+  /* reshuffle until there are no runs of three, no ABAB alternations and no
+     straight A-B-C-D or D-C-B-A sequences */
+  function giveaway(a){
+    for(var j=2;j<a.length;j++){ if(a[j]===a[j-1]&&a[j]===a[j-2]) return true; }
+    for(var k=3;k<a.length;k++){
+      if(a[k]===a[k-2]&&a[k-1]===a[k-3]&&a[k]!==a[k-1]) return true;
+      var up=true, dn=true;
+      for(var q=1;q<4;q++){ if(a[k-3+q]!==a[k-3]+q) up=false; if(a[k-3+q]!==a[k-3]-q) dn=false; }
+      if(up||dn) return true;
+    }
+    return false;
+  }
+  var out=shuffle(seq,rng), tries=0;
+  while(giveaway(out) && tries<4000){ out=shuffle(seq,rng); tries++; }
+  return out;
+}
+
+/* Put each multiple choice answer in the slot the balanced key gives it, and
+   carry each option's rationale with it. */
+function placeMC(mcItems,rng){
+  var key=balancedKey(mcItems.length,rng);
+  return mcItems.map(function(it,i){
+    var opt=it.options.slice(0,4);
+    while(opt.length<4) opt.push("None of the above");
+    var correct=opt[it.answer];
+    var rest=shuffle(opt.filter(function(_,j){ return j!==it.answer; }),rng);
+    var target=key[i], placed=[], r=0;
+    for(var s=0;s<4;s++) placed.push(s===target?correct:rest[r++]);
+    var ratMap=null;
+    if(it.rationales){
+      ratMap=placed.map(function(text){
+        var oi=opt.indexOf(text);
+        return (oi>=0 && it.rationales[oi]) ? it.rationales[oi] : "";
+      });
+    }
+    return Object.assign({},it,{ options:placed, answer:target, rationales:ratMap });
+  });
+}
+
+/* Brain dump choices: different topics, and none on the competency the
+   matching set already tests. */
+function pickBrainDumps(pool,n,matching){
+  var out=[], topics={}, avoid=matching?(matching.compId||matching.competency||null):null;
+  pool.forEach(function(b){
+    if(out.length>=n) return;
+    if(avoid && (b.compId||b.competency)===avoid) return;
+    var t=normKey(b.topic||"");
+    if(t && topics[t]) return;
+    topics[t]=1; out.push(b);
+  });
+  pool.forEach(function(b){ if(out.length<n && out.indexOf(b)<0) out.push(b); });
+  return out;
+}
+
+/* =====================================================================
+   READY-MADE EXAMS
+   Practice Exams 1 to 6 for each module and Cumulative Exams 1 to 6. The
+   bank build (tools/build_bio004_exam_bank.js) decides which items belong
+   to each one, so an exam is the same every time it is opened and the six
+   exams for a module share no questions.
+   ===================================================================== */
+function formLabel(key){
+  var p=String(key).split("-");
+  return p[0]==="c" ? "Cumulative Exam "+p[1] : "Module "+p[0].replace(/\D/g,"")+", Practice Exam "+p[1];
+}
+function formSeed(key){ var h=2166136261; for(var i=0;i<key.length;i++){ h^=key.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0)||1; }
+function formsAvailable(){
+  if(!window.EXAM_BANK || !window.EXAM_BANK.meta || !window.EXAM_BANK.meta.forms) return null;
+  return window.EXAM_BANK.meta.forms;
+}
+function formItems(key){
+  var keep=function(x){ return x.forms && x.forms.indexOf(key)>=0; };
+  var src=FORM_BANK||{ tf:[], mc:[], matching:[], braindump:[] };
+  return { tf:src.tf.filter(keep), mc:src.mc.filter(keep), matching:src.matching.filter(keep), braindump:src.braindump.filter(keep) };
+}
+var FORM_BANK=null;
+function buildFormExam(key){
+  if(!FORM_BANK && window.EXAM_BANK){
+    FORM_BANK=normalizeBank(window.EXAM_BANK);
+    if(FORM_BANK) [].concat(FORM_BANK.tf,FORM_BANK.mc,FORM_BANK.matching,FORM_BANK.braindump).forEach(resolveItem);
+  }
+  var rng=mulberry32(formSeed(key));
+  var it=formItems(key);
+  var mod=key.charAt(0)==="c" ? null : key.split("-")[0].replace(/\D/g,"");
+  var tfItems=shuffle(it.tf,rng);
+  var mcItems=placeMC(shuffle(it.mc,rng),rng);
+  var matching=it.matching[0]||null;
+  if(matching && matching.pairs.length>10) matching=Object.assign({},matching,{ pairs:shuffle(matching.pairs,rng).slice(0,10) });
+  var choices=pickBrainDumps(shuffle(it.braindump,rng),3,matching);
+  var scope=(COMPS.anatomy||[]).filter(function(c){ return c.lecture && (!mod || c.module===mod) && Number(c.module)<=5; });
+  var tested={};
+  [].concat(tfItems,mcItems).forEach(function(x){ if(x.scopeKey) tested[x.scopeKey]=1; });
+  return {
+    seed:formSeed(key), formKey:key, title:formLabel(key),
+    formId:key.toUpperCase(),
+    scope:scope,
+    untested:scope.filter(function(c){ return !tested[c.id] && !tested[c.topicKey]; }),
+    disciplines:["anatomy"],
+    tf:tfItems, mc:mcItems, matching:matching,
+    bd:choices.length?{ choices:choices, points:10 }:null,
+    answers:{ tf:{}, tfFix:{}, mc:{}, match:{}, bdPick:null, bdText:"", bdTicks:{} },
+    graded:null
+  };
 }
 
 /* =====================================================================
@@ -2465,23 +2588,7 @@ function buildExam(opts){
   var tfItems=pickSection(tfPool,opts.tf,rng,scope,opts.split,seen);
   var mcItems=pickSection(mcPool,opts.mc,rng,scope,opts.split,seen);
 
-  var key=balancedKey(mcItems.length,rng);
-  mcItems=mcItems.map(function(it,i){
-    var opt=it.options.slice(0,4);
-    while(opt.length<4) opt.push("None of the above");
-    var correct=opt[it.answer];
-    var rest=shuffle(opt.filter(function(_,j){ return j!==it.answer; }),rng);
-    var target=key[i], placed=[], r=0;
-    for(var s=0;s<4;s++) placed.push(s===target?correct:rest[r++]);
-    var ratMap=null;
-    if(it.rationales){
-      ratMap=placed.map(function(text){
-        var oi=opt.indexOf(text);
-        return (oi>=0 && it.rationales[oi]) ? it.rationales[oi] : "";
-      });
-    }
-    return Object.assign({},it,{ options:placed, answer:target, rationales:ratMap });
-  });
+  mcItems=placeMC(mcItems,rng);
 
   var matching=null;
   if(opts.matching){
@@ -2494,8 +2601,8 @@ function buildExam(opts){
   var bd=null;
   if(opts.bdPoints>0){
     var bdPool=shuffle(pools.braindump,rng);
-    if(bdPool.length<4 && opts.derive) bdPool=bdPool.concat(deriveBrainDump(cards,rng,4-bdPool.length));
-    var choices=bdPool.slice(0,4);
+    if(bdPool.length<3 && opts.derive) bdPool=bdPool.concat(deriveBrainDump(cards,rng,3-bdPool.length));
+    var choices=pickBrainDumps(bdPool, 3, matching);
     if(choices.length) bd={ choices:choices, points:opts.bdPoints };
   }
 
@@ -2531,7 +2638,7 @@ function tagsFor(it){
 function renderExam(){
   var body=$("examBody"); body.innerHTML="";
   var jump=$("jumpNav"); jump.innerHTML="";
-  $("examTitle").textContent="Practice Exam "+EXAM.formId;
+  $("examTitle").textContent=EXAM.title||("Practice Exam "+EXAM.formId);
   $("examEyebrow").textContent=EXAM.disciplines.map(function(d){ return discConfig(d).label; }).join(" and ");
   var parts=[];
   if(EXAM.scope.length) parts.push(comps(EXAM.scope.length)+" in scope, drawn evenly");
@@ -2547,7 +2654,7 @@ function renderExam(){
   }
   parts.push("Answer everything, then press Submit and grade.");
   $("examLede").textContent=parts.join(". ");
-  $("formChip").textContent="Form "+EXAM.formId;
+  $("formChip").textContent=EXAM.title||("Form "+EXAM.formId);
   function addJump(id,label){ var a=el("a",null,label); a.href="#"+id; jump.appendChild(a); }
 
   if(EXAM.tf.length){
@@ -2729,7 +2836,7 @@ function renderMatching(m){
 function renderBrainDump(bd){
   var sec=el("section","card"); sec.id="secBD"; sec.setAttribute("aria-labelledby","secBDh");
   var h=el("h2",null,"Part 4. Brain dump"); h.id="secBDh"; sec.appendChild(h);
-  sec.appendChild(el("p","muted","Four prompts. Pick the one you can do best and write everything you know. Worth "+bd.points+" points. When you submit, the page scans what you wrote and ticks what it found, then you check those ticks yourself before the grade is final."));
+  sec.appendChild(el("p","muted","Three prompts. Pick the one you can do best and write everything you know. Worth "+bd.points+" points. When you submit, the page scans what you wrote and ticks what it found, then you check those ticks yourself before the grade is final."));
   var fs=el("fieldset");
   fs.appendChild(el("legend",null,"Choose one prompt"));
   bd.choices.forEach(function(c,i){
@@ -2872,7 +2979,7 @@ function showResults(){
   paintScore(g);
   renderUntested();
   renderReview(g);
-  $("resultLede").textContent="Form "+EXAM.formId+". This is the grade you would have earned on the real exam.";
+  $("resultLede").textContent=(EXAM.title||("Form "+EXAM.formId))+". This is the grade you would have earned on the real exam.";
   show("resultsScreen");
   window.scrollTo(0,0);
   try{
@@ -2939,6 +3046,9 @@ function paintScore(g){
   $("scoreNum").textContent=round1(total);
   $("scoreOf").textContent="out of "+round1(possible)+" points";
   $("scorePct").textContent=Math.round(pct)+"%";
+  if(EXAM && EXAM.formKey){
+    try{ var st=loadStore(); st.forms=st.forms||{}; st.forms[EXAM.formKey]=Math.round(pct); saveStore(st); }catch(e){}
+  }
   $("scoreBar").style.width=Math.max(0,Math.min(100,pct))+"%";
   $("bonusLine").textContent=g.tf.bonus>0
     ? ("That includes "+round1(g.tf.bonus)+" bonus points from fixing false statements.")
@@ -3126,6 +3236,61 @@ function startTimer(){
   },1000);
 }
 function stopTimer(){ if(TIMER.h){ clearInterval(TIMER.h); TIMER.h=null; } }
+var READY_NAMES={
+  m1:"Foundations, Cells, Tissues and Skin", m2:"The Skeletal System",
+  m3:"Heart, Vessels, Muscle and Blood", m4:"Respiratory, Lymphatic, Endocrine, Lower Limb and Digestive",
+  m5:"Urinary, Reproductive and Nervous Systems"
+};
+function renderReady(){
+  var f=formsAvailable(), card=$("readyCard");
+  if(!f || !card) return;
+  var store=loadStore(), done=store.forms||{};
+  var grid=$("readyGrid"); grid.innerHTML="";
+  var rows=(f.modules||[]).map(function(m){ return { id:m, name:"Module "+m.replace(/\D/g,""), sub:READY_NAMES[m]||"", prefix:m }; });
+  rows.push({ id:"c", name:"Cumulative", sub:"All five modules mixed", prefix:"c" });
+  rows.forEach(function(r){
+    var row=el("div","ready-row");
+    var nm=el("div","ready-name",r.name);
+    if(r.sub) nm.appendChild(el("span",null,r.sub));
+    row.appendChild(nm);
+    var btns=el("div","ready-btns");
+    btns.setAttribute("role","group");
+    btns.setAttribute("aria-label",r.name+" exams");
+    var n=r.id==="c"?(f.cumulative||6):(f.perModule||6);
+    for(var i=1;i<=n;i++){
+      var key=r.prefix+"-"+i;
+      var b=el("button","ready-btn","Exam "+i);
+      b.type="button";
+      b.setAttribute("data-form",key);
+      var label=formLabel(key);
+      if(done[key]!=null){
+        b.appendChild(el("span","sc",done[key]+"%"));
+        label+=", last score "+done[key]+" percent";
+      }
+      b.setAttribute("aria-label",label);
+      b.addEventListener("click",function(){ startFormExam(this.getAttribute("data-form")); });
+      btns.appendChild(b);
+    }
+    row.appendChild(btns);
+    grid.appendChild(row);
+  });
+  card.hidden=false;
+  $("readyOr").hidden=false;
+}
+function startFormExam(key){
+  EXAM=buildFormExam(key);
+  if(!EXAM.tf.length && !EXAM.mc.length){
+    toast("That exam could not be built from the question bank on this page.",5000);
+    return;
+  }
+  renderExam();
+  show("examScreen");
+  window.scrollTo(0,0);
+  stopTimer();
+  if($("optTimer") && $("optTimer").checked) startTimer();
+  else $("timerChip").hidden=true;
+}
+
 function show(id){ ["setupScreen","examScreen","resultsScreen"].forEach(function(s){ $(s).classList.toggle("hidden",s!==id); }); }
 
 /* =====================================================================
@@ -3600,6 +3765,7 @@ document.addEventListener("DOMContentLoaded",function(){
     refreshScope();
   });
 
+  renderReady();
   if(window.EXAM_BANK) rebuildBank();
   else showBankLoader("No exam-bank.js sits next to this page. The course bank is looked up below, and you can paste one here too.");
   refreshScope();
@@ -3729,9 +3895,9 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   $("submitBtn").addEventListener("click",doSubmit);
   $("submitBtn2").addEventListener("click",doSubmit);
-  $("abandonBtn").addEventListener("click",function(){ stopTimer(); show("setupScreen"); window.scrollTo(0,0); });
+  $("abandonBtn").addEventListener("click",function(){ stopTimer(); renderReady(); show("setupScreen"); window.scrollTo(0,0); });
   $("againBtn").addEventListener("click",function(){ $("setupForm").dispatchEvent(new Event("submit",{cancelable:true})); });
-  $("backSetupBtn").addEventListener("click",function(){ show("setupScreen"); window.scrollTo(0,0); });
+  $("backSetupBtn").addEventListener("click",function(){ renderReady(); show("setupScreen"); window.scrollTo(0,0); });
   $("printBtn").addEventListener("click",function(){ window.print(); });
 });
 
