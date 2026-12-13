@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIO 004 Human Anatomy: Final Grade Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* BIO 004 Spring 2027 minimal rules: DM Sans body, Plus Jakarta Sans titles, navy text,
+     thin rules, square corners, one solid maroon button, no color bands, no big numerals. */
+  :root {
+    color-scheme: light;
+    --navy: #0B1530; --gray: #44525A; --rule: #D5D8DE; --off: #FAFAF9;
+    --maroon: #8B3A2E; --maroon-h: #6E2D24; --terra: #A0522D; --gold: #B8924A;
+    --jak: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --dm: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--off); color: var(--navy); font: 16px/1.55 var(--dm); -webkit-font-smoothing: antialiased; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  :focus-visible { outline: 3px solid var(--maroon); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip { position: absolute; left: -9999px; top: 0; background: var(--navy); color: #fff; padding: 8px 12px; z-index: 10; }
+  .skip:focus { left: 8px; top: 8px; }
+
+  /* course bar */
+  .s27-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; max-width: 560px; margin: 0 auto; padding: 14px 18px; border-bottom: 1px solid var(--rule); font-size: 15px; }
+  .s27-bar .course { font-weight: 700; }
+  .s27-bar a { color: var(--navy); text-decoration: underline; text-decoration-color: var(--terra); text-underline-offset: 3px; display: inline-block; padding: 6px 0; min-height: 32px; }
+
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 18px 32px; }
+  .app { background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 24px 22px 22px; }
+
+  /* progress: four thin rules */
+  .bar { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; margin: 0 0 20px; }
+  .bar i { height: 2px; background: var(--rule); }
+  .bar i.on { background: var(--navy); }
+  .kicker { font-size: 14px; font-weight: 500; color: var(--gray); margin: 0 0 4px; }
+  h1 { font-family: var(--jak); font-weight: 600; font-size: clamp(24px, 5vw, 30px); line-height: 1.15; letter-spacing: -.01em; margin: 0 0 6px; }
+  .lead { color: var(--gray); margin: 0 0 22px; }
+
+  /* inputs: plain fields with a single bottom rule */
+  .group { margin: 0 0 20px; }
+  .lbl { display: block; font-weight: 700; font-size: 15px; margin: 0 0 4px; }
+  .big { display: flex; align-items: baseline; gap: 6px; border-bottom: 1px solid var(--navy); padding: 4px 0 6px; }
+  .big:focus-within { border-bottom: 2px solid var(--maroon); padding-bottom: 5px; }
+  .big input { flex: 1; width: 100%; border: 0; background: transparent; font: 600 34px/1.1 var(--jak); color: var(--navy); padding: 0; -moz-appearance: textfield; }
+  .big input::-webkit-outer-spin-button, .big input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .big input:focus { outline: none; }
+  .big input:disabled { color: #9AA3AA; }
+  .big .u { font-size: 18px; font-weight: 500; color: var(--gray); }
+  .hint { display: block; font-size: 14px; color: var(--gray); margin: 6px 0 0; }
+  input[type="range"] { width: 100%; height: 28px; margin: 12px 0 0; accent-color: var(--maroon); }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; margin: 0 0 18px; border-bottom: 1px solid var(--rule); cursor: pointer; font-weight: 500; min-height: 44px; }
+  .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .switch .t { width: 42px; height: 24px; border-radius: 12px; background: var(--rule); position: relative; flex: none; }
+  .switch .t::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 150ms ease; }
+  .switch input:checked + .t { background: var(--maroon); }
+  .switch input:checked + .t::after { transform: translateX(18px); }
+  .switch input:focus-visible + .t { outline: 3px solid var(--maroon); outline-offset: 2px; }
+  .live { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid var(--rule); padding: 12px 0 0; margin: 4px 0 0; color: var(--gray); font-size: 15px; }
+  .live b { color: var(--navy); font-family: var(--jak); font-weight: 600; font-size: 20px; white-space: nowrap; }
+  details.how { margin: 18px 0 0; font-size: 15px; color: var(--gray); }
+  details.how summary { cursor: pointer; font-weight: 500; color: var(--navy); text-decoration: underline; text-decoration-color: var(--terra); text-underline-offset: 3px; min-height: 32px; }
+  details.how ul { margin: 6px 0 0; padding-left: 18px; }
+  details.how li { margin-bottom: 4px; }
+  .need { list-style: none; margin: 0; padding: 0; }
+  .need li { padding: 10px 0; border-top: 1px solid var(--rule); }
+  .need li:last-child { border-bottom: 1px solid var(--rule); }
+  .err { color: #9B2C1C; font-weight: 700; font-size: 15px; margin: 14px 0 0; }
+
+  /* results */
+  .score { padding: 4px 0 18px; border-bottom: 1px solid var(--rule); margin: 0 0 4px; }
+  .score .pct { font-family: var(--jak); font-weight: 600; font-size: 48px; line-height: 1; letter-spacing: -.02em; }
+  .score .pct small { font-size: 24px; color: var(--gray); font-weight: 500; }
+  .score .badge { display: inline-block; vertical-align: middle; margin-left: 10px; background: var(--maroon); color: #fff; font: 700 16px var(--dm); padding: 4px 10px; border-radius: 3px; }
+  .score .from { display: block; font-size: 15px; color: var(--gray); margin-top: 8px; }
+  .rows { list-style: none; margin: 0 0 18px; padding: 0; }
+  .rows li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+  .rows .nm { font-weight: 700; font-size: 15px; }
+  .rows .sub { display: block; font-size: 14px; color: var(--gray); font-weight: 400; }
+  .rows .v { font-weight: 700; white-space: nowrap; }
+  .rows .ed { background: none; border: 0; padding: 0; margin-left: 8px; color: var(--navy); font: 500 14px var(--dm); cursor: pointer; text-decoration: underline; text-decoration-color: var(--terra); text-underline-offset: 3px; }
+  .rows li.tot { border-bottom: 0; border-top: 2px solid var(--navy); }
+  .rows li.tot .nm, .rows li.tot .v { font-size: 17px; }
+  .best { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); margin: 0 0 4px; }
+  .best .t { font-weight: 700; font-size: 15px; }
+  .best .s { display: block; font-size: 14px; color: var(--gray); font-weight: 400; }
+  .best .v { font-family: var(--jak); font-weight: 600; font-size: 20px; white-space: nowrap; }
+  .pick { border: 0; padding: 0; margin: 0 0 14px; }
+  .pick legend { font-weight: 700; font-size: 15px; padding: 0; margin: 0 0 8px; }
+  .pick .opts { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+  .pick label { position: relative; }
+  .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pick span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; border: 1px solid var(--navy); border-radius: 3px; cursor: pointer; font: 600 20px/1.1 var(--jak); background: #fff; }
+  .pick span small { font: 400 12px var(--dm); color: var(--gray); margin-top: 2px; }
+  .pick input:checked + span { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+  .pick input:checked + span small { color: #fff; }
+  .pick input:focus-visible + span { outline: 3px solid var(--maroon); outline-offset: 2px; }
+  .goal ul.plan { list-style: none; margin: 0; padding: 0; }
+  .plan li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .plan li:last-child { border-bottom: 0; }
+  .plan .v { font-family: var(--jak); font-weight: 600; font-size: 20px; white-space: nowrap; }
+  .plan .v.no { font: 500 15px var(--dm); color: var(--gray); }
+  .verdict { margin: 0 0 6px; font-size: 15px; }
+  .goal { border-top: 2px solid var(--navy); padding-top: 14px; }
+  .goal .t { font-family: var(--jak); font-weight: 600; font-size: 18px; margin: 0 0 6px; }
+  .goal ul { margin: 0; padding-left: 18px; }
+  .goal li { margin-bottom: 4px; }
+  .goal p { margin: 0; }
+  .note { font-size: 14px; color: var(--gray); margin: 16px 0 0; }
+
+  /* buttons: one solid maroon, back is a quiet outline */
+  .nav { display: flex; gap: 10px; margin: 24px 0 0; }
+  .btn { flex: 1; min-height: 48px; font: 500 16px var(--dm); border-radius: 3px; cursor: pointer; padding: 10px 16px; background: var(--maroon); color: #fff; border: 1px solid var(--maroon); }
+  .btn:hover { background: var(--maroon-h); border-color: var(--maroon-h); }
+  .back { flex: none; min-height: 48px; min-width: 88px; font: 500 16px var(--dm); border-radius: 3px; cursor: pointer; background: #fff; color: var(--navy); border: 1px solid var(--navy); }
+  .back:hover { background: var(--navy); color: #fff; }
+</style>
+</head>
+<body>
+<a class="skip" href="#q">Skip to the calculator</a>
+
+
+<nav class="s27-bar" aria-label="Course"><span class="course">BIO 004 Human Anatomy</span><a id="newtab" href="final-grade-calculator.html" target="_blank" rel="noopener" hidden>Open in a new tab<span class="sr"> so you can see your Canvas grades while you type</span></a></nav>
+<main class="wrap" id="main">
+  
+  <div class="app" role="region" aria-labelledby="q">
+    <div class="bar" id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="kicker" id="kicker" aria-live="polite"></p>
+    <h1 id="q" tabindex="-1"></h1>
+    <p class="lead" id="lead"></p>
+
+    <!-- 0 welcome -->
+    <section data-step="0">
+      <ul class="need">
+        <li><span>Your Pre-Final Grade</span></li>
+        <li><span>Your lowest lecture exam and lowest lab exam</span></li>
+        <li><span>Your verified Study With Me hours and your 10-exam average</span></li>
+      </ul>
+      <p class="hint" style="margin-top:12px">All of these are on your Canvas Grades page and your Study With Me log.</p>
+      <div style="margin-top:22px"><fieldset class="pick"><legend>What grade do you want?</legend><div class="opts"><label><input type="radio" name="goal0" value="A"><span>A<small>89.5%+</small></span></label><label><input type="radio" name="goal0" value="B"><span>B<small>79.5%+</small></span></label><label><input type="radio" name="goal0" value="C"><span>C<small>69.5%+</small></span></label><label><input type="radio" name="goal0" value="D"><span>D<small>59.5%+</small></span></label></div></fieldset><span class="hint" style="margin-top:-6px">Optional. You can change it on the results page.</span></div>
+    </section>
+
+    <!-- 1 pre-final -->
+    <section data-step="1" hidden>
+      <label class="lbl" for="pre">Pre-Final Grade</label>
+      <div class="big"><input type="number" id="pre" inputmode="decimal" min="0" max="110" step="0.01" placeholder="0" aria-describedby="pre-hint"><span class="u">%</span></div>
+      <span class="hint" id="pre-hint">Canvas, then Grades, then "Pre-Final Grade (before Scholar Points and Final)"</span>
+    </section>
+
+    <!-- 2 lecture -->
+    <section data-step="2" hidden>
+      <label class="switch"><span>I'm not taking the lecture final</span><input type="checkbox" id="skipLec"><span class="t" aria-hidden="true"></span></label>
+      <div class="group">
+        <label class="lbl" for="lowLec">Lowest lecture exam</label>
+        <div class="big"><input type="number" id="lowLec" inputmode="decimal" min="0" max="102" step="0.01" placeholder="0"><span class="u">%</span></div>
+      </div>
+      <div class="group">
+        <label class="lbl" for="finLec">Lecture final score you might get</label>
+        <div class="big"><input type="number" id="finLec" inputmode="decimal" min="0" max="100" step="1" value="100"><span class="u">%</span></div>
+        <input type="range" id="finLecS" min="0" max="100" step="1" value="100" aria-label="Lecture final score">
+      </div>
+      <p class="live" id="lecLive" aria-live="polite"></p>
+      <details class="how"><summary>How does this work?</summary><ul>
+        <li>Beat your lowest exam and half of the improvement is added to it.</li>
+        <li>Lowest exam 60, final 80: you improved by 20, so 10 points are added and that exam becomes 70.</li>
+        <li>A lower score never hurts you.</li></ul></details>
+    </section>
+
+    <!-- 3 lab -->
+    <section data-step="3" hidden>
+      <label class="switch"><span>I'm not taking the lab final</span><input type="checkbox" id="skipLab"><span class="t" aria-hidden="true"></span></label>
+      <div class="group">
+        <label class="lbl" for="lowLab">Lowest lab exam</label>
+        <div class="big"><input type="number" id="lowLab" inputmode="decimal" min="0" max="102" step="0.01" placeholder="0"><span class="u">%</span></div>
+      </div>
+      <div class="group">
+        <label class="lbl" for="finLab">Lab final score you might get</label>
+        <div class="big"><input type="number" id="finLab" inputmode="decimal" min="0" max="100" step="1" value="100"><span class="u">%</span></div>
+        <input type="range" id="finLabS" min="0" max="100" step="1" value="100" aria-label="Lab final score">
+      </div>
+      <p class="live" id="labLive" aria-live="polite"></p>
+      <details class="how"><summary>How does this work?</summary><ul>
+        <li>Same as lecture: half of your improvement over your lowest lab exam is added to it.</li>
+        <li>A lower score never hurts you.</li></ul></details>
+    </section>
+
+    <!-- 4 scholar points -->
+    <section data-step="4" hidden>
+      <div class="group">
+        <label class="lbl" for="hours">Verified hours</label>
+        <div class="big"><input type="number" id="hours" inputmode="decimal" min="0" max="60" step="0.5" placeholder="0"><span class="u">hrs</span></div>
+        <input type="range" id="hoursS" min="0" max="36" step="0.5" value="0" aria-label="Verified hours">
+        <span class="hint">Bio101 counts as 20 hours. Enter 0 if you have none.</span>
+      </div>
+      <div class="group">
+        <label class="lbl" for="avg">Average of all 10 exams</label>
+        <div class="big"><input type="number" id="avg" inputmode="decimal" min="0" max="102" step="0.01" placeholder="0" aria-describedby="avg-hint"><span class="u">%</span></div>
+        <span class="hint" id="avg-hint">Add your 5 lecture and 5 lab exams, divide by 10. Optional.</span>
+      </div>
+      <p class="live" id="schLive" aria-live="polite"></p>
+      <details class="how"><summary>How do Scholar Points work?</summary><ul>
+        <li>Up to +2% for 36 hours, in proportion to your hours.</li>
+        <li>Another +1% if your 10-exam average is above 80% and you have 25+ hours.</li></ul></details>
+    </section>
+
+    <!-- 5 results -->
+    <section data-step="5" hidden>
+      <div class="score"><span class="pct" id="rPct"></span><span class="badge" id="rLet"></span><span class="from" id="rFrom"></span></div>
+      <div class="best"><span class="t">Best possible grade<span class="s">If you score 100% on both finals</span></span><span class="v" id="rBest"></span></div>
+      <ul class="rows" id="rRows"></ul>
+      <div class="goal"><fieldset class="pick"><legend>What grade do you want?</legend><div class="opts"><label><input type="radio" name="goal5" value="A"><span>A<small>89.5%+</small></span></label><label><input type="radio" name="goal5" value="B"><span>B<small>79.5%+</small></span></label><label><input type="radio" name="goal5" value="C"><span>C<small>69.5%+</small></span></label><label><input type="radio" name="goal5" value="D"><span>D<small>59.5%+</small></span></label></div></fieldset><div id="rGoal" aria-live="polite"></div></div>
+      <p class="note">This is an estimate. Your official grade is the one posted in Canvas.</p>
+    </section>
+
+    <p class="err" id="err" role="alert" hidden></p>
+    <div class="nav">
+      <button type="button" class="back" id="back">Back</button>
+      <button type="button" class="btn" id="next">Start</button>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+  const EXAM_WEIGHT = 30 / 5;      // each exam is 6% of the course grade
+  const SHARE = 0.5;               // half of the improvement goes to the lowest exam
+  const HOURS_FULL = 36, HOURS_PTS = 2.0;              // up to +2% for 36 hours, prorated
+  const PERF_PTS = 1.0, PERF_AVG = 80, PERF_HOURS = 25; // +1% for average above 80 and 25+ hours
+  const SCALE = [["A", 89.5], ["B", 79.5], ["C", 69.5], ["D", 59.5], ["F", 0]];
+  const STEPS = [
+    ["Final Grade Calculator", "What could your final grade be?", "Four quick questions. Keep your Canvas Grades page open in another tab so you can copy your numbers."],
+    ["Step 1 of 4", "Where do you stand now?", "Type your Pre-Final Grade."],
+    ["Step 2 of 4", "The lecture final", "It starts at 100% so you see your best case. Slide it down to try other scores."],
+    ["Step 3 of 4", "The lab final", "Same idea. Slide the score to try different results."],
+    ["Step 4 of 4", "Scholar Points", "From your Study With Me log."],
+    ["Your results", "Here's where you could land", ""]
+  ];
+
+  const $ = id => document.getElementById(id);
+  const val = id => { const v = $(id).value.trim(); if (v === "") return null; const n = parseFloat(v); return isNaN(n) ? NaN : n; };
+  const fmt = n => (Math.round(n * 100) / 100).toFixed(2);
+  const letterFor = p => { for (const [l, m] of SCALE) if (p >= m) return l; return "F"; };
+  const art = l => (l === "A" || l === "F") ? "an " + l : "a " + l;
+  const bad = (n, max) => n === null || isNaN(n) || n < 0 || n > max;
+  let step = 0;
+
+  function part(skip, low, fin) {
+    if (skip || low === null || fin === null || isNaN(low) || isNaN(fin)) return { on: false, added: 0, gain: 0 };
+    const added = Math.max(0, fin - low) * SHARE;
+    return { on: true, low, fin, added, newExam: low + added, gain: added * EXAM_WEIGHT / 100 };
+  }
+  function calc(best) {
+    const pre = val("pre") || 0;
+    const lec = best ? part(false, val("lowLec"), 100) : part($("skipLec").checked, val("lowLec"), val("finLec"));
+    const lab = best ? part(false, val("lowLab"), 100) : part($("skipLab").checked, val("lowLab"), val("finLab"));
+    const hoursIn = val("hours"), hrs = Math.min(hoursIn && hoursIn > 0 ? hoursIn : 0, HOURS_FULL);
+    const eng = HOURS_PTS * hrs / HOURS_FULL;
+    const avgIn = val("avg");
+    const newAvg = avgIn === null || isNaN(avgIn) ? null : avgIn + (lec.added + lab.added) / 10;
+    const perf = newAvg !== null && newAvg > PERF_AVG && (hoursIn || 0) >= PERF_HOURS ? PERF_PTS : 0;
+    return { pre, lec, lab, hrs, hoursIn: hoursIn || 0, eng, newAvg, perf, total: pre + lec.gain + lab.gain + eng + perf };
+  }
+
+  const liveHTML = (text, num) => "<span>" + text + "</span><b>" + num + "</b>";
+  function liveLines() {
+    const c = calc();
+    $("lecLive").innerHTML = $("skipLec").checked ? liveHTML("Skipping the lecture final", "+0.00")
+      : c.lec.on ? liveHTML("Your " + fmt(c.lec.low) + "% exam becomes " + fmt(c.lec.newExam) + "%", "+" + fmt(c.lec.gain))
+      : liveHTML("Enter your lowest lecture exam", "");
+    $("labLive").innerHTML = $("skipLab").checked ? liveHTML("Skipping the lab final", "+0.00")
+      : c.lab.on ? liveHTML("Your " + fmt(c.lab.low) + "% exam becomes " + fmt(c.lab.newExam) + "%", "+" + fmt(c.lab.gain))
+      : liveHTML("Enter your lowest lab exam", "");
+    let s = (Math.round(c.hrs * 10) / 10) + " of 36 hours";
+    if (c.perf) s += ", plus +1 for your exam average";
+    else if (c.hoursIn >= PERF_HOURS && c.newAvg !== null) s += ". The extra +1 needs an average above 80%";
+    else if (c.hoursIn >= PERF_HOURS) s += ". Add your exam average to check the extra +1";
+    $("schLive").innerHTML = liveHTML(s, "+" + fmt(c.eng + c.perf));
+  }
+
+  function validate() {
+    let e = "";
+    if (step === 1 && bad(val("pre"), 110)) e = "Type your Pre-Final Grade, like 84.5.";
+    if (step === 2 && !$("skipLec").checked) {
+      if (bad(val("lowLec"), 102)) e = "Type your lowest lecture exam, or switch on \"not taking it.\"";
+      else if (bad(val("finLec"), 100)) e = "Pick a lecture final score from 0 to 100.";
+    }
+    if (step === 3 && !$("skipLab").checked) {
+      if (bad(val("lowLab"), 102)) e = "Type your lowest lab exam, or switch on \"not taking it.\"";
+      else if (bad(val("finLab"), 100)) e = "Pick a lab final score from 0 to 100.";
+    }
+    if (step === 4) {
+      if (bad(val("hours"), 60)) e = "Type your verified hours. Use 0 if you have none.";
+      else { const a = val("avg"); if (a !== null && bad(a, 102)) e = "Type your exam average from 0 to 100, or leave it blank."; }
+    }
+    $("err").textContent = e; $("err").hidden = !e;
+    return !e;
+  }
+
+  function results() {
+    const c = calc(), L = letterFor(c.total), b = calc(true);
+    $("rPct").innerHTML = fmt(c.total) + "<small>%</small>";
+    $("rLet").textContent = L;
+    $("rFrom").textContent = (c.total > c.pre ? "Up from " : "Same as now: ") + fmt(c.pre) + "% (" + letterFor(c.pre) + ")";
+    $("rBest").textContent = fmt(b.total) + "% (" + letterFor(b.total) + ")";
+
+    const row = (nm, sub, v, go) => '<li><span><span class="nm">' + nm + '</span>' + (go !== undefined ? '<button type="button" class="ed" data-go="' + go + '">Edit</button>' : '') +
+      (sub ? '<span class="sub">' + sub + '</span>' : '') + '</span><span class="v">' + v + '</span></li>';
+    $("rRows").innerHTML =
+      row("Pre-Final Grade", "", fmt(c.pre) + "%", 1) +
+      row("Lecture final", c.lec.on ? fmt(c.lec.low) + "% exam becomes " + fmt(c.lec.newExam) + "%" : "Not taking it", "+" + fmt(c.lec.gain), 2) +
+      row("Lab final", c.lab.on ? fmt(c.lab.low) + "% exam becomes " + fmt(c.lab.newExam) + "%" : "Not taking it", "+" + fmt(c.lab.gain), 3) +
+      row("Scholar Points", (Math.round(c.hrs * 10) / 10) + " hours" + (c.perf ? " + exam average bonus" : ""), "+" + fmt(c.eng + c.perf), 4) +
+      '<li class="tot"><span class="nm">Estimated final grade</span><span class="v">' + fmt(c.total) + '%</span></li>';
+    $("rRows").querySelectorAll("[data-go]").forEach(x => x.addEventListener("click", () => show(+x.dataset.go)));
+
+    // default goal: the student's pick, otherwise the next letter up
+    if (!goal) { const i = SCALE.findIndex(s => s[0] === L); goal = SCALE[Math.max(0, i - 1)][0]; }
+    syncPick();
+    renderGoal(c, b);
+  }
+
+  // What it takes to reach the chosen grade
+  let goal = null;
+  function syncPick() { document.querySelectorAll('input[name="goal0"], input[name="goal5"]').forEach(r => r.checked = r.value === goal); }
+  function renderGoal(c, b) {
+    const tMin = SCALE.find(s => s[0] === goal)[1];
+    const per = SHARE * EXAM_WEIGHT / 100;                 // course points per final point above your lowest exam
+    const base = c.pre + c.eng + c.perf;                    // where you are with Scholar Points, before the final
+    const need = tMin - base;
+    const lL = val("lowLec"), lB = val("lowLab");
+    const haveL = lL !== null && !isNaN(lL), haveB = lB !== null && !isNaN(lB);
+    const out = n => Math.ceil(n - 1e-6);
+    let g = '<p class="t">To get ' + art(goal) + ' (' + tMin + '%)</p>';
+
+    if (need <= 0) {
+      g += '<p class="verdict">You already have ' + art(goal) + ' without the final. If you\'re happy with it, you can skip the final.</p>';
+    } else if (b.total < tMin) {
+      g += '<p class="verdict"><b>Not possible this time.</b> Even with 100% on both finals, your best possible grade is <b>' + fmt(b.total) + '% (' + letterFor(b.total) + ')</b>.</p>';
+    } else {
+      const items = [];
+      if (haveL) { const n = lL + need / per; items.push(["Lecture final alone", n <= 100 ? out(n) + "%" : "Not enough alone"]); }
+      if (haveB) { const n = lB + need / per; items.push(["Lab final alone", n <= 100 ? out(n) + "%" : "Not enough alone"]); }
+      if (haveL && haveB) {
+        // the same score on both finals: smallest x where both improvements together cover what you need
+        let lo = 0, hi = 100;
+        for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; (per * (Math.max(0, m - lL) + Math.max(0, m - lB)) >= need) ? hi = m : lo = m; }
+        items.push(["Same score on both finals", out(hi) + "% on each"]);
+      }
+      if (!items.length) g += '<p class="verdict">Enter your lowest exams in steps 2 and 3 to see what you would need.</p>';
+      else g += '<p class="verdict">You need ' + fmt(need) + ' more points on your course grade. Any one of these gets you there:</p><ul class="plan">' +
+        items.map(([a, v]) => '<li><span>' + a + '</span><span class="v' + (v.indexOf("%") < 0 ? ' no' : '') + '">' + v + '</span></li>').join("") + '</ul>';
+    }
+    $("rGoal").innerHTML = g;
+  }
+  document.querySelectorAll('input[name="goal0"], input[name="goal5"]').forEach(r => r.addEventListener("change", () => {
+    goal = r.value; syncPick();
+    if (step === 5) renderGoal(calc(), calc(true));
+  }));
+
+  function show(n) {
+    step = n;
+    document.querySelectorAll("section[data-step]").forEach(s => s.hidden = +s.dataset.step !== n);
+    $("kicker").textContent = STEPS[n][0];
+    $("q").textContent = STEPS[n][1];
+    $("lead").textContent = STEPS[n][2]; $("lead").hidden = !STEPS[n][2];
+    $("bar").querySelectorAll("i").forEach((el, i) => el.classList.toggle("on", n === 5 || i < n));
+    $("back").hidden = n === 0;
+    $("next").textContent = n === 0 ? "Start" : n === 4 ? "See my results" : n === 5 ? "Start over" : "Next";
+    $("err").hidden = true;
+    if (n === 5) results(); else liveLines();
+    $("q").focus({ preventScroll: true });
+    sendHeight();
+  }
+
+  $("next").addEventListener("click", () => {
+    if (step === 5) {
+      ["pre", "lowLec", "lowLab", "hours", "avg"].forEach(i => $(i).value = "");
+      ["finLec", "finLab", "finLecS", "finLabS"].forEach(i => $(i).value = 100);
+      $("hoursS").value = 0;
+      goal = null; syncPick();
+      ["skipLec", "skipLab"].forEach(i => { $(i).checked = false; toggleSkip(i); });
+      show(0); return;
+    }
+    if (validate()) show(step + 1);
+  });
+  $("back").addEventListener("click", () => show(Math.max(0, step - 1)));
+
+  const link = (inp, sl) => {
+    $(inp).addEventListener("input", () => { const n = parseFloat($(inp).value); if (!isNaN(n)) $(sl).value = Math.max(+$(sl).min, Math.min(+$(sl).max, n)); liveLines(); });
+    $(sl).addEventListener("input", () => { $(inp).value = $(sl).value; liveLines(); });
+  };
+  link("finLec", "finLecS"); link("finLab", "finLabS"); link("hours", "hoursS");
+  ["pre", "lowLec", "lowLab", "avg"].forEach(i => $(i).addEventListener("input", liveLines));
+
+  function toggleSkip(id) {
+    (id === "skipLec" ? ["lowLec", "finLec", "finLecS"] : ["lowLab", "finLab", "finLabS"]).forEach(x => $(x).disabled = $(id).checked);
+    liveLines();
+  }
+  ["skipLec", "skipLab"].forEach(id => $(id).addEventListener("change", () => toggleSkip(id)));
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); $("next").click(); }
+  });
+
+  function sendHeight() {
+    try { window.parent.postMessage({ id: "final-exam-calculator", height: document.documentElement.scrollHeight }, "*"); } catch (e) {}
+  }
+  window.addEventListener("load", sendHeight);
+  window.addEventListener("resize", sendHeight);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(sendHeight); ro.observe(document.body); }
+
+  // "Open in new tab" shows only when the page is inside an iframe (Canvas)
+  try { if (window.self !== window.top) { $("newtab").href = location.href.split("#")[0]; $("newtab").hidden = false; } } catch (e) { $("newtab").hidden = false; }
+
+  show(0);
+  $("q").blur();
+}
+</script>
+</body>
+</html>
