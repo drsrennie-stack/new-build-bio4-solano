@@ -112,6 +112,7 @@
   .goal ul { margin: 0; padding-left: 18px; }
   .goal li { margin-bottom: 4px; }
   .goal p { margin: 0; }
+  .safe { font-weight: 700; font-size: 15px; color: var(--navy); border-left: 0; padding: 10px 0; margin: 14px 0 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
   .note { font-size: 14px; color: var(--gray); margin: 16px 0 0; }
 
   /* buttons: one solid maroon, back is a quiet outline */
@@ -140,9 +141,10 @@
       <ul class="need">
         <li><span>Your Pre-Final Grade</span></li>
         <li><span>Your lowest lecture exam and lowest lab exam</span></li>
-        <li><span>Your verified Study With Me hours and your 10-exam average</span></li>
+        <li><span>Your best guess at your Scholar Points</span></li>
       </ul>
-      <p class="hint" style="margin-top:12px">All of these are on your Canvas Grades page and your Study With Me log.</p>
+      <p class="hint" style="margin-top:12px">Your grade and exam scores are on your Canvas Grades page.</p>
+      <p class="safe">Your grade can't go down. The final can only raise it or leave it the same.</p>
       <div style="margin-top:22px"><fieldset class="pick"><legend>What grade do you want?</legend><div class="opts"><label><input type="radio" name="goal0" value="A"><span>A<small>89.5%+</small></span></label><label><input type="radio" name="goal0" value="B"><span>B<small>79.5%+</small></span></label><label><input type="radio" name="goal0" value="C"><span>C<small>69.5%+</small></span></label><label><input type="radio" name="goal0" value="D"><span>D<small>59.5%+</small></span></label></div></fieldset><span class="hint" style="margin-top:-6px">Optional. You can change it on the results page.</span></div>
     </section>
 
@@ -166,6 +168,7 @@
         <input type="range" id="finLecS" min="0" max="100" step="1" value="100" aria-label="Lecture final score">
       </div>
       <p class="live" id="lecLive" aria-live="polite"></p>
+      <p class="hint">If you score below your lowest exam, nothing changes. Your grade can't go down.</p>
       <details class="how"><summary>How does this work?</summary><ul>
         <li>Beat your lowest exam and half of the improvement is added to it.</li>
         <li>Lowest exam 60, final 80: you improved by 20, so 10 points are added and that exam becomes 70.</li>
@@ -185,6 +188,7 @@
         <input type="range" id="finLabS" min="0" max="100" step="1" value="100" aria-label="Lab final score">
       </div>
       <p class="live" id="labLive" aria-live="polite"></p>
+      <p class="hint">If you score below your lowest exam, nothing changes. Your grade can't go down.</p>
       <details class="how"><summary>How does this work?</summary><ul>
         <li>Same as lecture: half of your improvement over your lowest lab exam is added to it.</li>
         <li>A lower score never hurts you.</li></ul></details>
@@ -193,29 +197,21 @@
     <!-- 4 scholar points -->
     <section data-step="4" hidden>
       <div class="group">
-        <label class="lbl" for="hours">Verified hours</label>
-        <div class="big"><input type="number" id="hours" inputmode="decimal" min="0" max="60" step="0.5" placeholder="0"><span class="u">hrs</span></div>
-        <input type="range" id="hoursS" min="0" max="36" step="0.5" value="0" aria-label="Verified hours">
-        <span class="hint">Bio101 counts as 20 hours. Enter 0 if you have none.</span>
+        <label class="lbl" for="sch">Your estimated Scholar Points</label>
+        <div class="big"><input type="number" id="sch" inputmode="decimal" min="0" max="3" step="0.05" placeholder="0" aria-describedby="sch-hint"><span class="u">%</span></div>
+        <input type="range" id="schS" min="0" max="3" step="0.05" value="0" aria-label="Estimated Scholar Points">
+        <span class="hint" id="sch-hint">Your best guess, up to +3%. Up to +2% comes from your Study With Me hours (36 hours earns the full 2%), and another +1% if your exam average is above 80% with at least 25 hours. Logs haven't been checked yet. Enter 0 if you have none.</span>
       </div>
-      <div class="group">
-        <label class="lbl" for="avg">Average of all 10 exams</label>
-        <div class="big"><input type="number" id="avg" inputmode="decimal" min="0" max="102" step="0.01" placeholder="0" aria-describedby="avg-hint"><span class="u">%</span></div>
-        <span class="hint" id="avg-hint">Add your 5 lecture and 5 lab exams, divide by 10. Optional.</span>
-      </div>
-      <p class="live" id="schLive" aria-live="polite"></p>
-      <details class="how"><summary>How do Scholar Points work?</summary><ul>
-        <li>Up to +2% for 36 hours, in proportion to your hours.</li>
-        <li>Another +1% if your 10-exam average is above 80% and you have 25+ hours.</li></ul></details>
     </section>
 
     <!-- 5 results -->
     <section data-step="5" hidden>
       <div class="score"><span class="pct" id="rPct"></span><span class="badge" id="rLet"></span><span class="from" id="rFrom"></span></div>
-      <div class="best"><span class="t">Best possible grade<span class="s">If you score 100% on both finals</span></span><span class="v" id="rBest"></span></div>
+      <p class="safe" style="margin:0 0 4px;border-top:0">The final can't lower your grade. The lowest it can be is your Pre-Final Grade plus your Scholar Points.</p>
+      <div class="best"><span class="t">Best possible estimate<span class="s">If you score 100% on both finals</span></span><span class="v" id="rBest"></span></div>
       <ul class="rows" id="rRows"></ul>
       <div class="goal"><fieldset class="pick"><legend>What grade do you want?</legend><div class="opts"><label><input type="radio" name="goal5" value="A"><span>A<small>89.5%+</small></span></label><label><input type="radio" name="goal5" value="B"><span>B<small>79.5%+</small></span></label><label><input type="radio" name="goal5" value="C"><span>C<small>69.5%+</small></span></label><label><input type="radio" name="goal5" value="D"><span>D<small>59.5%+</small></span></label></div></fieldset><div id="rGoal" aria-live="polite"></div></div>
-      <p class="note">This is an estimate. Your official grade is the one posted in Canvas.</p>
+      <p class="note">This is an estimate, not a guarantee.</p>
     </section>
 
     <p class="err" id="err" role="alert" hidden></p>
@@ -230,16 +226,14 @@
 {
   const EXAM_WEIGHT = 30 / 5;      // each exam is 6% of the course grade
   const SHARE = 0.5;               // half of the improvement goes to the lowest exam
-  const HOURS_FULL = 36, HOURS_PTS = 2.0;              // up to +2% for 36 hours, prorated
-  const PERF_PTS = 1.0, PERF_AVG = 80, PERF_HOURS = 25; // +1% for average above 80 and 25+ hours
   const SCALE = [["A", 89.5], ["B", 79.5], ["C", 69.5], ["D", 59.5], ["F", 0]];
   const STEPS = [
-    ["Final Grade Calculator", "What could your final grade be?", "Four quick questions. Keep your Canvas Grades page open in another tab so you can copy your numbers."],
+    ["Final Grade Calculator", "Estimate your final grade", "Four quick questions. This gives you an estimate, not a guarantee. Keep your Canvas Grades page open in another tab so you can copy your numbers carefully."],
     ["Step 1 of 4", "Where do you stand now?", "Type your Pre-Final Grade."],
     ["Step 2 of 4", "The lecture final", "It starts at 100% so you see your best case. Slide it down to try other scores."],
     ["Step 3 of 4", "The lab final", "Same idea. Slide the score to try different results."],
-    ["Step 4 of 4", "Scholar Points", "From your Study With Me log."],
-    ["Your results", "Here's where you could land", ""]
+    ["Step 4 of 4", "Scholar Points", "Estimate the Scholar Points you think you will earn."],
+    ["Your results", "Your estimated final grade", "This estimate is only as accurate as the numbers you entered. Double-check them against Canvas. Your official grade is the one posted in Canvas."]
   ];
 
   const $ = id => document.getElementById(id);
@@ -259,28 +253,20 @@
     const pre = val("pre") || 0;
     const lec = best ? part(false, val("lowLec"), 100) : part($("skipLec").checked, val("lowLec"), val("finLec"));
     const lab = best ? part(false, val("lowLab"), 100) : part($("skipLab").checked, val("lowLab"), val("finLab"));
-    const hoursIn = val("hours"), hrs = Math.min(hoursIn && hoursIn > 0 ? hoursIn : 0, HOURS_FULL);
-    const eng = HOURS_PTS * hrs / HOURS_FULL;
-    const avgIn = val("avg");
-    const newAvg = avgIn === null || isNaN(avgIn) ? null : avgIn + (lec.added + lab.added) / 10;
-    const perf = newAvg !== null && newAvg > PERF_AVG && (hoursIn || 0) >= PERF_HOURS ? PERF_PTS : 0;
-    return { pre, lec, lab, hrs, hoursIn: hoursIn || 0, eng, newAvg, perf, total: pre + lec.gain + lab.gain + eng + perf };
+    const schIn = val("sch"), sch = schIn && schIn > 0 ? Math.min(schIn, 3) : 0;   // the student's own estimate
+    return { pre, lec, lab, sch, total: pre + lec.gain + lab.gain + sch };
   }
 
   const liveHTML = (text, num) => "<span>" + text + "</span><b>" + num + "</b>";
   function liveLines() {
     const c = calc();
     $("lecLive").innerHTML = $("skipLec").checked ? liveHTML("Skipping the lecture final", "+0.00")
-      : c.lec.on ? liveHTML("Your " + fmt(c.lec.low) + "% exam becomes " + fmt(c.lec.newExam) + "%", "+" + fmt(c.lec.gain))
+      : c.lec.on ? liveHTML(c.lec.added > 0 ? "Your " + fmt(c.lec.low) + "% exam becomes " + fmt(c.lec.newExam) + "%" : "At or below your lowest exam: no change", "+" + fmt(c.lec.gain))
       : liveHTML("Enter your lowest lecture exam", "");
     $("labLive").innerHTML = $("skipLab").checked ? liveHTML("Skipping the lab final", "+0.00")
-      : c.lab.on ? liveHTML("Your " + fmt(c.lab.low) + "% exam becomes " + fmt(c.lab.newExam) + "%", "+" + fmt(c.lab.gain))
+      : c.lab.on ? liveHTML(c.lab.added > 0 ? "Your " + fmt(c.lab.low) + "% exam becomes " + fmt(c.lab.newExam) + "%" : "At or below your lowest exam: no change", "+" + fmt(c.lab.gain))
       : liveHTML("Enter your lowest lab exam", "");
-    let s = (Math.round(c.hrs * 10) / 10) + " of 36 hours";
-    if (c.perf) s += ", plus +1 for your exam average";
-    else if (c.hoursIn >= PERF_HOURS && c.newAvg !== null) s += ". The extra +1 needs an average above 80%";
-    else if (c.hoursIn >= PERF_HOURS) s += ". Add your exam average to check the extra +1";
-    $("schLive").innerHTML = liveHTML(s, "+" + fmt(c.eng + c.perf));
+
   }
 
   function validate() {
@@ -295,8 +281,7 @@
       else if (bad(val("finLab"), 100)) e = "Pick a lab final score from 0 to 100.";
     }
     if (step === 4) {
-      if (bad(val("hours"), 60)) e = "Type your verified hours. Use 0 if you have none.";
-      else { const a = val("avg"); if (a !== null && bad(a, 102)) e = "Type your exam average from 0 to 100, or leave it blank."; }
+      if (bad(val("sch"), 3)) e = "Type your estimated Scholar Points from 0 to 3. Use 0 if you have none.";
     }
     $("err").textContent = e; $("err").hidden = !e;
     return !e;
@@ -313,9 +298,9 @@
       (sub ? '<span class="sub">' + sub + '</span>' : '') + '</span><span class="v">' + v + '</span></li>';
     $("rRows").innerHTML =
       row("Pre-Final Grade", "", fmt(c.pre) + "%", 1) +
-      row("Lecture final", c.lec.on ? fmt(c.lec.low) + "% exam becomes " + fmt(c.lec.newExam) + "%" : "Not taking it", "+" + fmt(c.lec.gain), 2) +
-      row("Lab final", c.lab.on ? fmt(c.lab.low) + "% exam becomes " + fmt(c.lab.newExam) + "%" : "Not taking it", "+" + fmt(c.lab.gain), 3) +
-      row("Scholar Points", (Math.round(c.hrs * 10) / 10) + " hours" + (c.perf ? " + exam average bonus" : ""), "+" + fmt(c.eng + c.perf), 4) +
+      row("Lecture final", !c.lec.on ? "Not taking it" : c.lec.added > 0 ? fmt(c.lec.low) + "% exam becomes " + fmt(c.lec.newExam) + "%" : "No change (not above your lowest exam)", "+" + fmt(c.lec.gain), 2) +
+      row("Lab final", !c.lab.on ? "Not taking it" : c.lab.added > 0 ? fmt(c.lab.low) + "% exam becomes " + fmt(c.lab.newExam) + "%" : "No change (not above your lowest exam)", "+" + fmt(c.lab.gain), 3) +
+      row("Scholar Points", "Your estimate", "+" + fmt(c.sch), 4) +
       '<li class="tot"><span class="nm">Estimated final grade</span><span class="v">' + fmt(c.total) + '%</span></li>';
     $("rRows").querySelectorAll("[data-go]").forEach(x => x.addEventListener("click", () => show(+x.dataset.go)));
 
@@ -331,7 +316,7 @@
   function renderGoal(c, b) {
     const tMin = SCALE.find(s => s[0] === goal)[1];
     const per = SHARE * EXAM_WEIGHT / 100;                 // course points per final point above your lowest exam
-    const base = c.pre + c.eng + c.perf;                    // where you are with Scholar Points, before the final
+    const base = c.pre + c.sch;                    // where you are with Scholar Points, before the final
     const need = tMin - base;
     const lL = val("lowLec"), lB = val("lowLab");
     const haveL = lL !== null && !isNaN(lL), haveB = lB !== null && !isNaN(lB);
@@ -339,9 +324,9 @@
     let g = '<p class="t">To get ' + art(goal) + ' (' + tMin + '%)</p>';
 
     if (need <= 0) {
-      g += '<p class="verdict">You already have ' + art(goal) + ' without the final. If you\'re happy with it, you can skip the final.</p>';
+      g += '<p class="verdict">Based on what you entered, your estimate is already ' + art(goal) + ' without the final.</p>';
     } else if (b.total < tMin) {
-      g += '<p class="verdict"><b>Not possible this time.</b> Even with 100% on both finals, your best possible grade is <b>' + fmt(b.total) + '% (' + letterFor(b.total) + ')</b>.</p>';
+      g += '<p class="verdict">Based on what you entered, ' + art(goal) + ' is out of reach. Even with 100% on both finals, your best possible estimate is <b>' + fmt(b.total) + '% (' + letterFor(b.total) + ')</b>.</p>';
     } else {
       const items = [];
       if (haveL) { const n = lL + need / per; items.push(["Lecture final alone", n <= 100 ? out(n) + "%" : "Not enough alone"]); }
@@ -353,7 +338,7 @@
         items.push(["Same score on both finals", out(hi) + "% on each"]);
       }
       if (!items.length) g += '<p class="verdict">Enter your lowest exams in steps 2 and 3 to see what you would need.</p>';
-      else g += '<p class="verdict">You need ' + fmt(need) + ' more points on your course grade. Any one of these gets you there:</p><ul class="plan">' +
+      else g += '<p class="verdict">Based on what you entered, you would need about ' + fmt(need) + ' more points on your course grade. Estimated final scores needed:</p><ul class="plan">' +
         items.map(([a, v]) => '<li><span>' + a + '</span><span class="v' + (v.indexOf("%") < 0 ? ' no' : '') + '">' + v + '</span></li>').join("") + '</ul>';
     }
     $("rGoal").innerHTML = g;
@@ -380,9 +365,9 @@
 
   $("next").addEventListener("click", () => {
     if (step === 5) {
-      ["pre", "lowLec", "lowLab", "hours", "avg"].forEach(i => $(i).value = "");
+      ["pre", "lowLec", "lowLab", "sch"].forEach(i => $(i).value = "");
+      $("schS").value = 0;
       ["finLec", "finLab", "finLecS", "finLabS"].forEach(i => $(i).value = 100);
-      $("hoursS").value = 0;
       goal = null; syncPick();
       ["skipLec", "skipLab"].forEach(i => { $(i).checked = false; toggleSkip(i); });
       show(0); return;
@@ -395,8 +380,8 @@
     $(inp).addEventListener("input", () => { const n = parseFloat($(inp).value); if (!isNaN(n)) $(sl).value = Math.max(+$(sl).min, Math.min(+$(sl).max, n)); liveLines(); });
     $(sl).addEventListener("input", () => { $(inp).value = $(sl).value; liveLines(); });
   };
-  link("finLec", "finLecS"); link("finLab", "finLabS"); link("hours", "hoursS");
-  ["pre", "lowLec", "lowLab", "avg"].forEach(i => $(i).addEventListener("input", liveLines));
+  link("finLec", "finLecS"); link("finLab", "finLabS"); link("sch", "schS");
+  ["pre", "lowLec", "lowLab"].forEach(i => $(i).addEventListener("input", liveLines));
 
   function toggleSkip(id) {
     (id === "skipLec" ? ["lowLec", "finLec", "finLecS"] : ["lowLab", "finLab", "finLabS"]).forEach(x => $(x).disabled = $(id).checked);
